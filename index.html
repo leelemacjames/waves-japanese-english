@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IB Waves (SL) — Interactive Q&A Reveal (EN→JP then EN→EN)</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --muted:#aab3d6; --text:#eef1ff;
+      --accent:#7aa2ff; --good:#42d392; --bad:#ff6b6b; --line:#26325c;
+    }
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:linear-gradient(180deg,#070b16, #0b1020 55%, #070b16); color:var(--text);}
+    header{ max-width:980px; margin:0 auto; padding:28px 18px 10px; }
+    h1{ font-size:1.25rem; margin:0 0 6px; letter-spacing:.2px;}
+    p{ margin:8px 0; color:var(--muted); line-height:1.45;}
+    main{ max-width:980px; margin:0 auto; padding:10px 18px 42px; }
+    .grid{ display:grid; grid-template-columns: 1fr; gap:14px; }
+    @media (min-width: 900px){ .grid{ grid-template-columns: 1fr 1fr; } }
+
+    .card{
+      background: rgba(18,26,51,.92);
+      border: 1px solid rgba(38,50,92,.75);
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      overflow:hidden;
+    }
+    .tag{ display:inline-flex; gap:8px; align-items:center; font-size:.78rem; color:var(--muted); }
+    .dot{ width:8px; height:8px; border-radius:50%; background:var(--accent); display:inline-block; }
+    .q{ margin:8px 0 10px; font-size:1rem; color:var(--text); }
+    .story{ margin-top:10px; padding:12px 12px; border-radius:12px; border:1px dashed rgba(122,162,255,.35); color:var(--muted);}
+    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    button{
+      appearance:none; border:1px solid rgba(122,162,255,.35);
+      background: rgba(122,162,255,.12);
+      color: var(--text); padding:9px 12px; border-radius: 12px;
+      cursor:pointer; font-weight:600; font-size:.9rem;
+      transition: transform .04s ease, background .12s ease;
+    }
+    button:hover{ background: rgba(122,162,255,.18); }
+    button:active{ transform: translateY(1px); }
+    button[disabled]{ opacity:.45; cursor:not-allowed; }
+
+    .reveal{
+      margin-top:10px; padding:12px 12px; border-radius:12px;
+      border:1px solid rgba(38,50,92,.75);
+      background: rgba(7,11,22,.55);
+      display:none;
+    }
+    .reveal h3{ margin:0 0 6px; font-size:.95rem; }
+    .reveal .jp{ color:#d7dcff; }
+    .reveal .en{ color:var(--text); }
+    .math{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; color:#e6e9ff; }
+    .hr{ height:1px; background: rgba(38,50,92,.75); margin:14px 0 6px; }
+
+    .exercise{ margin-top:10px; padding:12px; border-radius:12px; border:1px solid rgba(66,211,146,.25); background: rgba(66,211,146,.05); }
+    .exercise h4{ margin:0 0 8px; font-size:.95rem; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input[type="text"], input[type="number"]{
+      background: rgba(7,11,22,.55);
+      border: 1px solid rgba(38,50,92,.9);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 10px;
+      min-width: 180px;
+      font-size: .95rem;
+      outline:none;
+    }
+    .feedback{ margin-top:8px; font-weight:700; display:none; }
+    .good{ color: var(--good); }
+    .bad{ color: var(--bad); }
+    footer{ max-width:980px; margin:0 auto; padding:10px 18px 30px; color:var(--muted); font-size:.9rem; }
+    .mini{ font-size:.88rem; }
+    .pill{ display:inline-block; padding:4px 8px; border-radius:999px; border:1px solid rgba(38,50,92,.75); background: rgba(122,162,255,.08); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IB Waves (SL) — Interactive Q&A Reveal</h1>
+    <p>
+      Rule of play: each card is a question. You must reveal <span class="pill">English → Japanese</span> first,
+      then (only after that) you can reveal <span class="pill">English → English</span>.
+    </p>
+    <p class="mini">
+      Narrative thread: you are walking along a shoreline with a student who keeps mixing up
+      dispersion, refraction, diffraction, and interference. Your job is to “math it out” until the
+      distinctions become unavoidable.
+    </p>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="tag"><span class="dot"></span><strong>Prelude</strong> • the one formula that keeps returning</div>
+      <div class="story">
+        You and your student are watching waves approach a harbour wall. The student says:
+        “All of this bending is refraction.” You reply: “Not so fast. First: what does the wave keep
+        <em>carrying</em> and what does it keep <em>not carrying</em>?”
+        <div class="hr"></div>
+        Keep this bridge handy:
+        <div class="math">Δφ = (2π/λ)·Δℓ</div>
+        <div class="mini">Phase difference Δφ comes from path length difference Δℓ (same wavelength λ).</div>
+      </div>
+    </div>
+
+    <div class="grid" id="qa"></div>
+
+    <div class="card">
+      <div class="tag"><span class="dot"></span><strong>Boss Level</strong> • phase vs path difference (one-line test)</div>
+      <div class="q">
+        Two coherent sources emit waves of wavelength λ = 0.80 m. At a point P the path difference is Δℓ = 1.20 m.
+        Find the phase difference Δφ (in radians). Is it constructive or destructive?
+      </div>
+
+      <div class="exercise">
+        <h4>Check your answer</h4>
+        <div class="row">
+          <label class="mini">Δφ =</label>
+          <input id="boss_phi" type="text" placeholder="e.g. 3π, 4.71, 1.5π ..." />
+          <label class="mini">Interference:</label>
+          <input id="boss_type" type="text" placeholder="constructive / destructive" />
+          <button onclick="checkBoss()">Check</button>
+        </div>
+        <div id="boss_fb" class="feedback"></div>
+        <div class="mini" style="margin-top:10px;color:var(--muted);">
+          Hint: use <span class="math">Δφ = (2π/λ)·Δℓ</span>. Also compare Δℓ with nλ and (n+1/2)λ.
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button onclick="revealBossJP()">Reveal EN→JP</button>
+        <button id="boss_en_btn" onclick="revealBossEN()" disabled>Reveal EN→EN</button>
+      </div>
+
+      <div id="boss_jp" class="reveal">
+        <h3 class="jp">English → Japanese</h3>
+        <div class="jp">
+          波長が <span class="math">λ = 0.80 m</span>、経路差が <span class="math">Δℓ = 1.20 m</span>。<br/>
+          位相差は <span class="math">Δφ = (2π/λ)·Δℓ = (2π/0.80)·1.20 = 3π</span>（ラジアン）。<br/>
+          経路差 <span class="math">Δℓ = 1.20 m = 1.5λ</span> なので <span class="math">(n+1/2)λ</span> 型 → 破壊的干渉。
+        </div>
+      </div>
+
+      <div id="boss_en" class="reveal">
+        <h3 class="en">English → English</h3>
+        <div class="en">
+          <span class="math">Δφ = (2π/λ)·Δℓ = (2π/0.80)·1.20 = 3π</span> rad. Since
+          <span class="math">Δℓ = 1.20 m = 1.5λ = (1 + 1/2)λ</span>, the point lies on a destructive condition
+          (a nodal condition for equal amplitudes).
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="mini">
+      If you want, I can extend this into a full “mini-lesson” with a final mixed quiz and printable answer key
+      (still inside the same HTML, still interactive).
+    </div>
+  </footer>
+
+  <script>
+    // --- Core Q&A content (EN question + JP reveal + EN explanation + optional exercises) ---
+    const cards = [
+      {
+        tag: "Distinctions",
+        title: "Dispersion vs Refraction (don’t confuse them)",
+        q: `You shine white light through a prism and see a spectrum. Is this refraction or dispersion—and why?`,
+        jp: `白色光をプリズムに通して虹色に分かれるのは「分散（dispersion）」です。<br/>
+             屈折（refraction）は境界で進行方向が曲がること。<br/>
+             分散は「屈折率 n（または波の速さ v）」が波長（周波数）によって変わるため、色ごとに屈折角が違って分かれる現象です。`,
+        en: `Refraction is the bending at a boundary because wave speed changes in a new medium.
+             Dispersion is the extra fact that the speed (or refractive index) depends on wavelength/frequency,
+             so different wavelengths refract by different amounts and spread out into a spectrum.`
+      },
+      {
+        tag: "Distinctions",
+        title: "Diffraction vs Refraction (the harbor wall test)",
+        q: `A plane water wave hits a narrow gap in a harbor wall and spreads out in a fan shape. What is this called and what condition makes it noticeable?`,
+        jp: `これは「回折（diffraction）」です。<br/>
+             開口部（すき間）の大きさ b が波長 λ と同じくらいのとき（b ≈ λ）に回折は目立ちます。`,
+        en: `This is diffraction: spreading/bending as a wave passes through an opening or around an obstacle.
+             It becomes noticeable when the opening size is comparable to the wavelength (b ≈ λ).`
+      },
+      {
+        tag: "Refraction",
+        title: "Snell’s law is a speed ratio in disguise",
+        q: `A wave enters a region where it travels slower. What happens to its direction and wavelength? (Assume frequency stays the same.)`,
+        jp: `波が遅い媒質に入ると（速度 v が小さくなると）、境界に対して「法線側へ」曲がります。<br/>
+             周波数 f は源で決まるので同じ。したがって λ = v/f より、波長 λ は短くなります。`,
+        en: `If the wave speed decreases on entering the new medium, the wave refracts toward the normal.
+             Frequency stays the same (set by the source), so wavelength decreases because λ = v/f.`
+      },
+      {
+        tag: "Interference",
+        title: "Phase difference vs path difference",
+        q: `Two coherent waves meet at a point. Explain the difference between “phase difference” and “path difference,” and how they connect.`,
+        jp: `「経路差（path difference）Δℓ」は、2つの波がその点に届くまでに進んだ距離の差です。<br/>
+             「位相差（phase difference）Δφ」は、波の周期のどこにいるか（山/谷のずれ）を角度で表したものです。<br/>
+             つながりは：<span class="math">Δφ = (2π/λ)·Δℓ</span>（同じ波長の場合）。`,
+        en: `Path difference Δℓ is a geometric distance difference. Phase difference Δφ is the cycle offset
+             (how far the oscillations are shifted). For same wavelength, they connect by:
+             Δφ = (2π/λ)·Δℓ.`
+      },
+      {
+        tag: "Interference",
+        title: "Bright vs dark (conditions)",
+        q: `State the conditions for constructive vs destructive interference using both path difference and phase difference.`,
+        jp: `建設的干渉（明線）:<br/>
+             ・経路差: <span class="math">Δℓ = nλ</span>（n = 0,1,2, ...）<br/>
+             ・位相差: <span class="math">Δφ = 2πn</span><br/><br/>
+             破壊的干渉（暗線）:<br/>
+             ・経路差: <span class="math">Δℓ = (n + 1/2)λ</span><br/>
+             ・位相差: <span class="math">Δφ = (2n+1)π</span>`,
+        en: `Constructive: Δℓ = nλ ↔ Δφ = 2πn.
+             Destructive: Δℓ = (n+1/2)λ ↔ Δφ = (2n+1)π.`
+      },
+      {
+        tag: "Distinctions",
+        title: "One sentence each (the exam-style separator)",
+        q: `Give a one-sentence definition of dispersion, refraction, and diffraction that cannot be swapped with the others.`,
+        jp: `分散：波長（周波数）によって媒質中の速さや屈折率が変わるため、色ごとに曲がり方が違って分かれる。<br/>
+             屈折：媒質が変わって波の速さが変化することで、境界で進行方向が曲がる。<br/>
+             回折：開口部や障害物の端で波が広がったり曲がったりする（特にサイズが波長と同程度で顕著）。`,
+        en: `Dispersion: speed/index depends on wavelength so different wavelengths separate.
+             Refraction: direction change at a boundary because speed changes.
+             Diffraction: spreading/bending at openings/edges, strongest when aperture ~ wavelength.`
+      }
+    ];
+
+    // Optional mathing exercises embedded into some cards
+    const exercises = [
+      {
+        attachToTitle: "Snell’s law is a speed ratio in disguise",
+        prompt: `Exercise: A wave in medium 1 has v₁ = 3.0 m/s and enters medium 2 with v₂ = 2.0 m/s. If θ₁ = 30°, find θ₂ using sinθ₁/sinθ₂ = v₁/v₂.`,
+        inputs: [
+          { id: "ex_snell_theta2", label: "θ₂ (degrees)", placeholder: "e.g. 19.5" }
+        ],
+        checker: function(values){
+          // sinθ2 = sinθ1 * v2/v1 = 0.5 * 2/3 = 1/3 => θ2 ≈ 19.47
+          const num = parseFloat(values.ex_snell_theta2);
+          if (Number.isNaN(num)) return { ok:false, msg:"Enter a number for θ₂." };
+          const target = 19.47;
+          const ok = Math.abs(num - target) < 0.6;
+          return { ok, msg: ok ? "Nice: θ₂ ≈ 19.5° (bends toward the normal)." : "Not quite. Compute sinθ₂ = sin30°·(2/3) = 1/3 → θ₂ ≈ 19.5°." };
+        }
+      },
+      {
+        attachToTitle: "Phase difference vs path difference",
+        prompt: `Exercise: If λ = 0.50 m and Δℓ = 0.75 m, compute Δφ in radians.`,
+        inputs: [
+          { id: "ex_phase_phi", label: "Δφ (radians)", placeholder: "e.g. 3π, 4.71" }
+        ],
+        checker: function(values){
+          // Δφ = 2π Δℓ/λ = 2π * 0.75/0.5 = 3π ≈ 9.425
+          const s = (values.ex_phase_phi || "").trim().toLowerCase();
+          const approx = parseFloat(s.replace("π","").replace("pi",""));
+          let numeric = NaN;
+          if (!Number.isNaN(parseFloat(s))) numeric = parseFloat(s);
+          // accept "3π" forms
+          if (s.includes("π") || s.includes("pi")){
+            if (!Number.isNaN(approx)) numeric = approx * Math.PI;
+          }
+          if (Number.isNaN(numeric)) return { ok:false, msg:"Enter a number like 9.42 or an expression like 3π." };
+          const target = 3*Math.PI;
+          const ok = Math.abs(numeric - target) < 0.25;
+          return { ok, msg: ok ? "Correct: Δφ = 3π rad (which is equivalent to π modulo 2π)." : "Try: Δφ = 2π(Δℓ/λ) = 2π(0.75/0.50)=3π rad." };
+        }
+      },
+      {
+        attachToTitle: "Diffraction vs Refraction (the harbor wall test)",
+        prompt: `Exercise: For noticeable diffraction you want b ≈ λ. If λ = 2.0 cm, what slit width b (cm) is “about right”?`,
+        inputs: [
+          { id: "ex_diff_b", label: "b (cm)", placeholder: "e.g. 2.0" }
+        ],
+        checker: function(values){
+          const num = parseFloat(values.ex_diff_b);
+          if (Number.isNaN(num)) return { ok:false, msg:"Enter a number for b." };
+          const ok = Math.abs(num - 2.0) < 0.5;
+          return { ok, msg: ok ? "Yep: b around 2 cm gives strong spreading." : "Aim for b ≈ λ, so about 2 cm." };
+        }
+      }
+    ];
+
+    function el(tag, attrs={}, children=[]){
+      const node = document.createElement(tag);
+      Object.entries(attrs).forEach(([k,v]) => {
+        if (k === "class") node.className = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v);
+      });
+      (Array.isArray(children) ? children : [children]).forEach(ch => {
+        if (ch === null || ch === undefined) return;
+        if (typeof ch === "string") node.appendChild(document.createTextNode(ch));
+        else node.appendChild(ch);
+      });
+      return node;
+    }
+
+    function buildCard(i, item){
+      const id = `card_${i}`;
+      const jpId = `${id}_jp`;
+      const enId = `${id}_en`;
+      const btnJP = `${id}_btn_jp`;
+      const btnEN = `${id}_btn_en`;
+
+      const card = el("div",{class:"card"});
+      card.appendChild(el("div",{class:"tag"},[
+        el("span",{class:"dot"}), el("strong",{}, item.tag), document.createTextNode(" • " + item.title)
+      ]));
+      card.appendChild(el("div",{class:"q"}, item.q));
+
+      // attach exercise if exists
+      const ex = exercises.find(e => e.attachToTitle === item.title);
+      if (ex){
+        const exWrap = el("div",{class:"exercise"});
+        exWrap.appendChild(el("h4",{}, "Mathing exercise"));
+        exWrap.appendChild(el("div",{class:"mini", style:"color:var(--muted);"}, ex.prompt));
+
+        const row = el("div",{class:"row", style:"margin-top:10px;"});
+        ex.inputs.forEach(inp => {
+          row.appendChild(el("label",{class:"mini", for:inp.id}, inp.label));
+          row.appendChild(el("input",{id:inp.id, type:"text", placeholder: inp.placeholder || ""}));
+        });
+        const fbId = `${id}_fb`;
+        row.appendChild(el("button",{ }, "Check"));
+        exWrap.appendChild(row);
+        const fb = el("div",{id:fbId, class:"feedback"});
+        exWrap.appendChild(fb);
+
+        // bind check
+        row.querySelector("button").addEventListener("click", () => {
+          const values = {};
+          ex.inputs.forEach(inp => values[inp.id] = document.getElementById(inp.id).value);
+          const res = ex.checker(values);
+          fb.style.display = "block";
+          fb.className = "feedback " + (res.ok ? "good" : "bad");
+          fb.textContent = res.msg;
+        });
+
+        card.appendChild(exWrap);
+      }
+
+      const btnrow = el("div",{class:"btnrow"});
+      btnrow.appendChild(el("button",{id:btnJP}, "Reveal EN→JP"));
+      btnrow.appendChild(el("button",{id:btnEN, disabled:true}, "Reveal EN→EN"));
+      card.appendChild(btnrow);
+
+      const jp = el("div",{id:jpId, class:"reveal"});
+      jp.appendChild(el("h3",{class:"jp"}, "English → Japanese"));
+      jp.appendChild(el("div",{class:"jp"}, ""));
+      jp.querySelector(".jp:last-child").innerHTML = item.jp;
+
+      const en = el("div",{id:enId, class:"reveal"});
+      en.appendChild(el("h3",{class:"en"}, "English → English"));
+      en.appendChild(el("div",{class:"en"}, ""));
+      en.querySelector(".en:last-child").innerHTML = item.en;
+
+      card.appendChild(jp);
+      card.appendChild(en);
+
+      // wire buttons: EN locked until JP opened
+      card.querySelector(`#${btnJP}`).addEventListener("click", () => {
+        jp.style.display = "block";
+        card.querySelector(`#${btnEN}`).disabled = false;
+      });
+      card.querySelector(`#${btnEN}`).addEventListener("click", () => {
+        en.style.display = "block";
+      });
+
+      return card;
+    }
+
+    // Build grid
+    const qa = document.getElementById("qa");
+    cards.forEach((item, i) => qa.appendChild(buildCard(i, item)));
+
+    // Boss functions
+    function revealBossJP(){
+      document.getElementById("boss_jp").style.display = "block";
+      document.getElementById("boss_en_btn").disabled = false;
+    }
+    function revealBossEN(){
+      document.getElementById("boss_en").style.display = "block";
+    }
+    function parsePiText(s){
+      s = (s||"").trim().toLowerCase().replace(/\s+/g,"");
+      if (!s) return NaN;
+      if (s.includes("pi") || s.includes("π")){
+        const t = s.replace("pi","").replace("π","");
+        if (t === "" || t === "+") return Math.PI;
+        if (t === "-") return -Math.PI;
+        const k = parseFloat(t);
+        if (Number.isNaN(k)) return NaN;
+        return k * Math.PI;
+      }
+      return parseFloat(s);
+    }
+    function checkBoss(){
+      const phi = parsePiText(document.getElementById("boss_phi").value);
+      const type = (document.getElementById("boss_type").value||"").trim().toLowerCase();
+      const fb = document.getElementById("boss_fb");
+      const target = 3*Math.PI;
+      const okPhi = !Number.isNaN(phi) && Math.abs(phi - target) < 0.25;
+      const okType = (type.includes("destr") || type.includes("dark") || type.includes("node"));
+      const ok = okPhi && okType;
+
+      fb.style.display = "block";
+      fb.className = "feedback " + (ok ? "good" : "bad");
+
+      if (ok){
+        fb.textContent = "Correct: Δφ = 3π rad and the condition is destructive.";
+      } else {
+        fb.textContent =
+          "Not quite. Target: Δφ = (2π/0.80)·1.20 = 3π rad. And since Δℓ = 1.5λ, it’s destructive.";
+      }
+    }
+
+    // expose boss reveal functions to inline onclick
+    window.revealBossJP = revealBossJP;
+    window.revealBossEN = revealBossEN;
+    window.checkBoss = checkBoss;
+  </script>
+</body>
+</html>
